@@ -17,8 +17,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "cfi1008b_opt.h"
+#include "utils.h"
 
-extern int sceKernelSendNotificationRequest(int device, const cfi_notify_req_t *req, size_t size, int flags);
+
 
 #define REGION_LIMIT 1
 #define SCE_PAD_BUTTON_L1 0x00000400
@@ -34,6 +35,7 @@ typedef struct ScePadData {
     uint8_t padding[48];
 } ScePadData;
 
+extern int sceUserServiceGetForegroundUser(int *userId);
 extern int scePadInit(void);
 extern int scePadOpen(int userID, int type, int index, const void *param);
 extern int scePadClose(int handle);
@@ -60,7 +62,7 @@ int cfi1008b_is_l1_pressed(void) {
     int is_pressed = 0;
     if (scePadInit() < 0) return 0;
 
-    int handle = scePadOpen(0xFF, 0, 0, NULL);
+    int uid=0xFF; sceUserServiceGetForegroundUser(&uid); int handle = scePadOpen(uid, 0, 0, NULL);
     if (handle > 0) {
         ScePadData pad_data;
         memset(&pad_data, 0, sizeof(pad_data));
@@ -74,19 +76,7 @@ int cfi1008b_is_l1_pressed(void) {
     return is_pressed;
 }
 
-void cfi1008b_send_notification(const char *message) {
-    if (!message) return;
-    cfi_notify_req_t req;
-    memset(&req, 0, sizeof(req));
-    req.type = 0;
-    req.priority = 1;
-    req.target_id_type = 0;
-    req.target_id = -1;
-    req.user_id = -1;
-    strncpy(req.message, message, sizeof(req.message) - 1);
-    req.message[sizeof(req.message) - 1] = '\0';
-    sceKernelSendNotificationRequest(0, &req, sizeof(req), 0);
-}
+void cfi1008b_send_notification(const char *m){if(m)notify("%s",m);}
 
 void cfi1008b_run_watchdog(void) {
     const char *dirty_flag = "/data/.dirty_shutdown";

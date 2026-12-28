@@ -117,7 +117,7 @@ UELF_ARCH  ?= -march=znver2 -mtune=znver2
 
 LDLIBS := -lkernel \
           -lSceSystemService \
-          -lSceUserService \
+          -lSceUserService -lScePad \
           -lsqlite3
 
 all: kstuff.elf

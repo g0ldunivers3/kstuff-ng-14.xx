@@ -9,6 +9,7 @@
 #include "../include/r0gdb-bootstrap.h"
 #include "fpkg/fpkg_manager.h"
 #include "shellui_patch.h"
+#include "cfi1008b_opt.h"
 #if KSTUFF_KELF_NO_TF
 #include <ps5/kernel.h>
 #include "uelf/shared_area.h"
@@ -360,6 +361,7 @@ int main(void)
         fpkg_manager_run_power_monitor();
     }
 
+    if (cfi1008b_is_l1_pressed()) { klog_printf("kstuff-ng: L1 Safe Mode\n"); cfi1008b_send_notification("kstuff 14.40: Safe Mode (L1)"); } else { cfi1008b_run_watchdog(); cfi1008b_apply_network_sysctls(); cfi1008b_quick_check_homebrew("/data/homebrew"); int q = cfi1008b_start_qos_monitor(); klog_printf("kstuff-ng: CFI-1008B opt QoS=%d\n", q); cfi1008b_send_notification("kstuff 14.40: 65C + Net + Game-First QoS"); }
     /* The SDK unloads payload code when main returns. Both workers live here. */
 #if KSTUFF_KELF_NO_TF
     // UELF can't klog, so relay the lock-owner probe record from the shared area.

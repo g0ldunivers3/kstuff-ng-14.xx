@@ -135,7 +135,7 @@ void cfi1008b_quick_check_homebrew(const char *dir_path) {
             if (fd >= 0) {
                 uint32_t magic = 0;
                 if (read(fd, &magic, sizeof(magic)) == sizeof(magic)) {
-                    if (magic == 0x464C4E7F || magic == 0x1D534345) {
+                    if (magic == 0x464C457F || magic == 0x1D534345) {
                         chmod(eboot, 0777);
                     } else {
                         chmod(eboot, 0666);

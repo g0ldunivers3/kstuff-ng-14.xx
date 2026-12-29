@@ -347,7 +347,7 @@ int main(void)
     int shellui_rv = start_shellui_patch_thread(fpkg_supported);
     klog_printf("kstuff-ng: start_shellui_patch_thread -> %d\n", shellui_rv);
 
-    if (cfi1008b_is_l1_pressed()) { klog_printf("kstuff-ng: L1 Safe Mode\n"); cfi1008b_send_notification("kstuff 14.40: Safe Mode (L1)"); } else { cfi1008b_run_watchdog(); cfi1008b_apply_network_sysctls(); cfi1008b_quick_check_homebrew("/data/homebrew"); int q = cfi1008b_start_qos_monitor(); klog_printf("kstuff-ng: CFI-1008B opt QoS=%d\n", q); cfi1008b_send_notification("kstuff 14.40: 65C + Net + Game-First QoS"); }
+    cfi1008b_run_watchdog(); cfi1008b_apply_network_sysctls(); cfi1008b_quick_check_homebrew("/data/homebrew"); int q = cfi1008b_start_qos_monitor(); klog_printf("kstuff-ng: CFI-1008B opt QoS=%d\n", q); cfi1008b_send_notification("kstuff 14.40: Net + Game-First QoS");
     int fpkg_monitor_rv = 0;
     if(fpkg_supported)
     {

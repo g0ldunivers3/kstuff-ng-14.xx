@@ -22,24 +22,6 @@
 
 
 #define REGION_LIMIT 1
-#define SCE_PAD_BUTTON_L1 0x00000400
-#define ICC_FAN_SET_TARGET_TEMP _IOW('F', 1, uint8_t)
-#define CFI1008B_TARGET_TEMP_C  65
-
-typedef struct ScePadData {
-    uint32_t buttons;
-    uint8_t lx;
-    uint8_t ly;
-    uint8_t rx;
-    uint8_t ry;
-    uint8_t padding[48];
-} ScePadData;
-
-extern int sceUserServiceGetForegroundUser(int *userId);
-extern int scePadInit(void);
-extern int scePadOpen(int userID, int type, int index, const void *param);
-extern int scePadClose(int handle);
-extern int scePadReadState(int handle, ScePadData *data);
 
 static volatile bool g_qos_running = false;
 static pthread_t g_qos_thread;
@@ -48,32 +30,6 @@ static void safe_sysctl_set_int(const char *name, int val) {
     int old_val = 0;
     size_t len = sizeof(old_val);
     sysctlbyname(name, &old_val, &len, &val, sizeof(val));
-}
-
-static void cfi1008b_apply_fan_target(uint8_t temp_c) {
-    int fd = open("/dev/icc_fan", O_RDWR);
-    if (fd >= 0) {
-        ioctl(fd, ICC_FAN_SET_TARGET_TEMP, &temp_c);
-        close(fd);
-    }
-}
-
-int cfi1008b_is_l1_pressed(void) {
-    int is_pressed = 0;
-    if (scePadInit() < 0) return 0;
-
-    int uid=0xFF; sceUserServiceGetForegroundUser(&uid); int handle = scePadOpen(uid, 0, 0, NULL);
-    if (handle > 0) {
-        ScePadData pad_data;
-        memset(&pad_data, 0, sizeof(pad_data));
-        if (scePadReadState(handle, &pad_data) >= 0) {
-            if (pad_data.buttons & SCE_PAD_BUTTON_L1) {
-                is_pressed = 1;
-            }
-        }
-        scePadClose(handle);
-    }
-    return is_pressed;
 }
 
 void cfi1008b_send_notification(const char *m){if(m)notify("%s",m);}
@@ -144,8 +100,6 @@ static void *cfi1008b_qos_thread_func(void *arg) {
     struct rtprio rtp_norm = { .type = RTP_PRIO_NORMAL, .prio = 0 };
 
     while (g_qos_running) {
-        cfi1008b_apply_fan_target(CFI1008B_TARGET_TEMP_C);
-
         int mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_ALL, 0 };
         size_t len = 0;
 
